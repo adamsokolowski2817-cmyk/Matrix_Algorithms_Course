@@ -25,3 +25,8 @@ Thumbs.db
 
 # Temporary files
 *.tmp
+
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
