@@ -6,9 +6,10 @@ import ../lu_binet/lu
 import ../tests/freivalds
 
 # Parametry:
-# maxN step wiekszyCutoff powtorzenia startN [plikCSV]
-# Przyklad pojedynczego pomiaru:
-# bench_binet_algorithms.exe 1000 1 32 1 1000 benchmarks/binet_n1000.csv
+# maxN step cutoff powtorzenia startN [plikCSV] [tryb]
+# tryb both  - cutoff 1 oraz podany cutoff
+# tryb single - tylko podany cutoff
+# bench_binet_algorithms.exe 1000 1 32 1 1 benchmarks/binet_c32.csv single
 
 
 proc cliInt(position, defaultValue: int): int =
@@ -90,6 +91,7 @@ let
   repeats = cliInt(4, 3)
   startN = cliInt(5, 1)
   outputPath = cliString(6, "benchmarks/binet_algorithms.csv")
+  cutoffMode = cliString(7, "both")
 
 if maxN < 1 or step < 1 or largerCutoff < 1 or repeats < 1 or
    startN < 1 or startN > maxN:
@@ -100,8 +102,11 @@ var csv = "n,cutoff,algorithm,time_s,flops,gflops,mul,add,sub,div,error," &
           "classic_check_s,freivalds_check_s,freivalds_ok\n"
 
 let testedCutoffs =
-  if largerCutoff == 1: @[1]
-  else: @[1, largerCutoff]
+  if cutoffMode == "single" or largerCutoff == 1: @[largerCutoff]
+  elif cutoffMode == "both": @[1, largerCutoff]
+  else: raise newException(ValueError, "Tryb cutoff: single albo both")
+
+writeFile(outputPath, csv)
 
 for n in countup(startN, maxN, step):
   # Generowanie macierzy jest poza pomiarem algorytmu.
@@ -167,7 +172,7 @@ for n in countup(startN, maxN, step):
       luStats, luError, luClassicCheckTime,
       luFreivaldsTime, luVerified))
 
+  writeFile(outputPath, csv)
   echo "n=", n, " zakonczone"
 
-writeFile(outputPath, csv)
 echo "Zapisano ", outputPath
