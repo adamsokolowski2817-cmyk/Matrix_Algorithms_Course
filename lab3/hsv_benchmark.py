@@ -78,7 +78,8 @@ def thresholds(values):
 
 def save_channel(values, path):
     pixels = np.clip(np.rint(values), 0, 255).astype(np.uint8)
-    Image.fromarray(pixels, mode="L").save(path)
+    plt.imsave(path, pixels, cmap='hsv',vmin=0, vmax=255)
+    # Image.fromarray(pixels, mode="L").save(path)
 
 
 def save_hsv(h, s, v, path):
